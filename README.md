@@ -41,3 +41,20 @@ streamlit run app.py
 ```powershell
 pytest
 ```
+
+## Deploy on Streamlit Community Cloud
+
+1. Open https://share.streamlit.io/ and sign in with GitHub.
+2. Click **Create app** -> **Deploy a public app from GitHub** and select:
+   - **Repository:** `gpmanand-crypto/BVIT-Capstone-Resumeparser`
+   - **Branch:** `main`
+   - **Main file path:** `app.py`
+3. Open **Advanced settings -> Secrets** and add your Groq API key:
+
+```toml
+GROQ_API_KEY = "gsk_your_key_here"
+# Optional:
+# GROQ_MODEL = "openai/gpt-oss-120b"
+```
+
+4. Click **Deploy**.

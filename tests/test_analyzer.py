@@ -181,3 +181,22 @@ def test_load_env_file_handles_empty_and_populated_keys(tmp_path: Path, monkeypa
     assert load_env_file(env_file) is True
     assert os.environ["GROQ_API_KEY"] == "gsk_from_dotenv"
     assert os.environ["GROQ_MODEL"] == "openai/gpt-oss-20b"
+
+
+def test_sync_streamlit_secrets_populates_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+
+    try:
+        from resume_analyzer import app as app_module
+    except ModuleNotFoundError:
+        import app as app_module
+
+    monkeypatch.setattr(
+        app_module.st,
+        "secrets",
+        {"GROQ_API_KEY": "gsk_from_st_secrets", "GROQ_MODEL": "openai/gpt-oss-120b"},
+    )
+    app_module._sync_streamlit_secrets()
+    assert os.environ["GROQ_API_KEY"] == "gsk_from_st_secrets"
+    assert os.environ["GROQ_MODEL"] == "openai/gpt-oss-120b"

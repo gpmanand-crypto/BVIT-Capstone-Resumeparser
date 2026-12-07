@@ -123,8 +123,22 @@ def _handle_user_question(question: str, config: LLMConfig) -> None:
     )
 
 
+def _sync_streamlit_secrets() -> None:
+    """Populate Groq settings from Streamlit Secrets when deployed on Streamlit Cloud."""
+    try:
+        for key in ("GROQ_API_KEY", "GROQ_MODEL"):
+            if not os.environ.get(key) and key in st.secrets:
+                value = str(st.secrets[key]).strip()
+                if value:
+                    os.environ[key] = value
+    except Exception:
+        # Local runs without a secrets.toml file may raise when accessing st.secrets.
+        pass
+
+
 def _render_sidebar() -> LLMConfig:
     load_env_file()
+    _sync_streamlit_secrets()
     with st.sidebar:
         st.header("Chatbot Settings")
         provider = st.selectbox(
@@ -132,15 +146,15 @@ def _render_sidebar() -> LLMConfig:
             options=["auto", "local", "groq"],
             index=0,
             help=(
-                "'auto' uses Groq if GROQ_API_KEY is set in .env / environment or pasted below, "
-                "and falls back to the offline Local Analyzer."
+                "'auto' uses Groq if GROQ_API_KEY is set in .env / Streamlit Secrets / environment "
+                "or pasted below, and falls back to the offline Local Analyzer."
             ),
         )
         api_key = st.text_input(
             "Groq API Key (optional)",
             type="password",
             placeholder="Paste Groq API key (gsk_...)",
-            help="Leave blank to use GROQ_API_KEY from resume_analyzer/.env or the offline Local Analyzer.",
+            help="Leave blank to use GROQ_API_KEY from .env / Streamlit Secrets or the offline Local Analyzer.",
         )
         model_override = st.text_input(
             "Model Override (optional)",
@@ -149,7 +163,7 @@ def _render_sidebar() -> LLMConfig:
         if api_key or os.getenv("GROQ_API_KEY"):
             st.success("Groq API key detected.")
         else:
-            st.info("No Groq API key set. Paste it in `resume_analyzer/.env` or above, or use Local Analyzer.")
+            st.info("No Groq API key set. Paste it in `.env`, Streamlit Secrets, or above, or use Local Analyzer.")
         st.divider()
         if st.button("Reset Conversation", use_container_width=True):
             st.session_state.messages = []
